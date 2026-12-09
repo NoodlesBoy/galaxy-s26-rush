@@ -1,0 +1,5 @@
+# Raw Forge art production files & local caches (not needed for GitHub Pages)
+art/
+.forge/
+.DS_Store
+Thumbs.db
