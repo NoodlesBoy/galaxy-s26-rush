@@ -517,6 +517,7 @@
       command: 'NÉ VA ĐẬP!',
       featureName: 'Armor Aluminum 2',
       featureTag: 'Armor Aluminum 2 • Siêu Bền',
+      isSurvival: true,
       introDuration: 1.2,
       baseDuration: 5.2,
       minDuration: 2.9,
@@ -528,7 +529,7 @@
         targetLanePos = null;
         dragStartX = null;
         hazards = [];
-        spawnTimer = 0.15;
+        spawnTimer = 0.65;
         hits = 0;
         invulnTimer = 0;
         waveIdx = 0;
@@ -618,8 +619,8 @@
 
         // Spawn waves
         spawnTimer -= dt;
-        const interval = Math.max(0.46, 0.82 / Math.pow(ctxObj.speed, 0.55));
-        if (spawnTimer <= 0 && ctxObj.elapsed < ctxObj.duration - 0.65) {
+        const interval = Math.max(0.62, 1.02 / Math.pow(ctxObj.speed, 0.45));
+        if (spawnTimer <= 0 && ctxObj.elapsed < ctxObj.duration - 0.85) {
           spawnWave(ctxObj.speed);
           spawnTimer = interval;
         }
@@ -634,8 +635,8 @@
             hits += 1;
             hz.bounced = true;
             if (hits === 1) {
-              // Hit 1: Armor Aluminum absorbs impact + 0.5s i-frames!
-              invulnTimer = 0.5;
+              // Hit 1: Armor Aluminum absorbs impact + 0.85s i-frames!
+              invulnTimer = 0.85;
               hz.vy = -240;
               global.S26Audio?.zap?.(0.8);
               ctxObj.particles.burst(samX, SAM_Y - 46, 18, {

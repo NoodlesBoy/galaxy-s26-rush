@@ -14,10 +14,40 @@
     roundRect,
     drawSparkle,
     drawComicBurst,
+    drawIntroHintBanner,
     drawCommandBanner,
     drawTimerBar,
     Particles,
   } = global.S26Art;
+
+  const CONTROL_HINTS = {
+    privacy: '📱 Nghiêng / bấm NGƯỢC hướng nhìn',
+    horizon: '📱 Nghiêng / kéo giữ chấm giữa',
+    nownudge: '👆 Chạm đúng bong bóng gợi ý',
+    circle: '✍️ Vẽ vòng quanh món đồ',
+    eraser: '👆 Chạm xóa vật thừa (né Sam)',
+    charge: '👆 Chọn 65W rồi bấm liên tục',
+    nightography: '👆 Kéo đèn soi rồi bấm 📸',
+    sunlight: '👋 Vuốt gạt nắng rồi quét QR',
+    chip2nm: '👆 Chạm diệt lũ quái Lag',
+    quickshare: '👆 Vuốt ném file cho bạn bè',
+    boss_concert: '🔥 Zoom 5x → Giữ thẳng → Che màn!',
+    ip68_water: '📳 Lắc máy / chà văng nước',
+    armor_drop: '📱 Nghiêng / chạm né vật rơi',
+    vapor_cool: '📳 Lắc / vuốt thổi khí mát',
+    spen_precision: '📱 Nghiêng / kéo qua cổng 1→2→3',
+    powershare: '📱 Nghiêng / kéo úp khít vòng sạc',
+    knox_vault: '👆 Giữ tay trong vòng & ĐỪNG rung',
+    bixby_agentic: '📱 Nghiêng / vuốt theo hướng thẻ',
+    audio_eraser: '👆 Kéo các thanh ồn xuống 0',
+    space_zoom: '🎚️ Kéo thanh Zoom rồi bấm 📸',
+    live_translate: '🔄 Xoay đĩa trùng biểu tượng',
+    sketch_image: '✍️ Vẽ nối theo số 1 → 5',
+    scam_shield: '👆 Kéo thả hất cuộc gọi lừa đảo',
+    best_face: '👆 Bấm 📸 đúng lúc cả nhóm cười',
+    smart_switch: '👇 Nhấn giữ & thả vùng xanh',
+    os_updates: '📱 Nghiêng / kéo ăn 🛡️ né 🐛',
+  };
 
   const Assets = global.S26Assets;
   const Audio = global.S26Audio;
@@ -251,8 +281,8 @@
     bossLifeRestored: false,
     score: 0,
     best: loadBestScore(),
-    lives: 3,
-    maxLives: 3,
+    lives: 4,
+    maxLives: 4,
     speed: 1.0,
     maxSpeed: 1.0,
     queue: [],
@@ -331,7 +361,7 @@
     game.regularPlayed = 0;
     game.bossLifeRestored = false;
     game.score = 0;
-    game.lives = 3;
+    game.lives = game.maxLives;
     game.speed = 1.0;
     game.maxSpeed = 1.0;
     game.lastWon = null;
@@ -396,7 +426,7 @@
   function enterSpeedUp() {
     game.phase = 'speedup';
     game.phaseAge = 0;
-    game.speed = Math.min(1.85, Number((game.speed + 0.18).toFixed(2)));
+    game.speed = Math.min(1.55, Number((game.speed + 0.12).toFixed(2)));
     game.maxSpeed = Math.max(game.maxSpeed, game.speed);
     Audio.stopBgm();
     Audio.speedUp();
@@ -437,8 +467,14 @@
       game.regularPlayed += 1;
     }
     game.bossLifeRestored = false;
-    game.introDur = Math.max(0.75, (inst.introDuration || 1.2) / Math.pow(game.speed, 0.55));
-    game.duration = Math.max(inst.minDuration || 2.9, inst.baseDuration / Math.pow(game.speed, 0.72));
+    // Generous intro window (+1.2s) so players watch the silent gag AND see the control cue before the timer starts!
+    const baseIntro = (inst.introDuration || 1.2) + 1.2;
+    game.introDur = Math.max(1.45, baseIntro / Math.pow(game.speed, 0.35));
+
+    // Generous, phone-friendly play duration (keep survival stages snappy while giving goal stages +55% breathing room!)
+    const durScale = inst.isBoss ? 1.45 : inst.isSurvival ? 1.15 : 1.55;
+    const minPlay = inst.isBoss ? 8.8 : inst.isSurvival ? 4.6 : 4.8;
+    game.duration = Math.max(minPlay, (inst.baseDuration * durScale) / Math.pow(game.speed, 0.48));
     game.elapsed = 0;
     game.wonCurrent = null;
     game.phase = 'intro';
@@ -599,11 +635,13 @@
       ctx.fillText(`#${String(game.stage + 1).padStart(2, '0')}`, w / 2, 127);
     }
 
-    // 3 Battery Lives
+    // Battery Lives (centered symmetrically for 4 lives)
+    const spacing = game.maxLives >= 4 ? 50 : 58;
     for (let i = 0; i < game.maxLives; i++) {
       const alive = i < game.lives;
       const justLost = game.lastWon === false && i === game.lives;
-      drawBatteryLife(ctx, w / 2 + (i - 1) * 58, 206, alive, justLost, t);
+      const bx = w / 2 + (i - (game.maxLives - 1) / 2) * spacing;
+      drawBatteryLife(ctx, bx, 206, alive, justLost, t);
     }
 
     // Real SAM Sprite celebrating or reacting!
@@ -733,12 +771,12 @@
 
     if (game.phase === 'intermission') {
       game.phaseAge += dt;
-      if (game.phaseAge >= 1.35) {
+      if (game.phaseAge >= 1.55) {
         launchNextMicrogame();
       }
     } else if (game.phase === 'speedup') {
       game.phaseAge += dt;
-      if (game.phaseAge >= 1.3) {
+      if (game.phaseAge >= 1.35) {
         launchNextMicrogame();
       }
     } else if (game.phase === 'intro' && game.current) {
@@ -783,7 +821,7 @@
           const bossItem = Catalogue.find((c) => c.isBoss);
           if (bossItem) game.queue.unshift(bossItem);
           enterIntermission();
-        } else if (game.regularPlayed > 0 && game.regularPlayed % 4 === 0) {
+        } else if (game.regularPlayed > 0 && game.regularPlayed % 5 === 0) {
           enterSpeedUp();
         } else {
           enterIntermission();
@@ -819,14 +857,25 @@
       game.current.draw(ctx, mctx);
       particles.draw(ctx);
 
-      if (game.phase === 'playing') {
+      if (game.phase === 'intro') {
+        drawIntroHintBanner(
+          ctx,
+          LOGICAL_W,
+          LOGICAL_H,
+          game.current.command,
+          CONTROL_HINTS[game.current.id] || '',
+          game.phaseAge,
+          game.introDur
+        );
+      } else if (game.phase === 'playing') {
+        // Keep banner cleanly docked at top so gameplay center stays 100% visible!
         drawCommandBanner(
           ctx,
           LOGICAL_W,
           LOGICAL_H,
           game.current.command,
           game.current.bannerElapsed ?? game.elapsed,
-          { topOnly: Boolean(game.current.bannerTopOnly) }
+          { topOnly: true }
         );
         drawTimerBar(ctx, LOGICAL_W, LOGICAL_H, 1 - game.elapsed / game.duration, game.totalTime);
       } else if (game.phase === 'result') {

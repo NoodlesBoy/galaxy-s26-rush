@@ -74,6 +74,7 @@
       command: 'NÉ!',
       featureName: 'Privacy Display',
       featureTag: 'Privacy Display • Galaxy S26 Ultra',
+      isSurvival: true,
       introDuration: 1.35,
       baseDuration: 5.2,
       winPunchlineDur: 2.5,
@@ -97,9 +98,9 @@
         const firstSide = Math.random() < 0.5 ? -1 : 1;
         const dur = ctxObj.duration;
         peeks = [
-          { start: 0.25, end: dur * 0.38, side: firstSide },
-          { start: dur * 0.43, end: dur * 0.70, side: -firstSide },
-          { start: dur * 0.74, end: dur - 0.1, side: firstSide },
+          { start: 0.72, end: dur * 0.42, side: firstSide },
+          { start: dur * 0.48, end: dur * 0.72, side: -firstSide },
+          { start: dur * 0.77, end: dur - 0.12, side: firstSide },
         ];
       },
 
@@ -213,13 +214,13 @@
         rightPeekAmt = lerp(rightPeekAmt, activePeekSide === 1 ? 1 : 0.02, Math.min(1, dt * 11));
 
         if (activePeekSide !== 0) {
-          const leaningAway = activePeekSide === -1 ? phoneLean > 0.34 : phoneLean < -0.34;
+          const leaningAway = activePeekSide === -1 ? phoneLean > 0.3 : phoneLean < -0.3;
           if (leaningAway) {
-            danger = Math.max(0, danger - dt * 0.95);
+            danger = Math.max(0, danger - dt * 1.45);
           } else {
             const sincePeek = elapsed - peeks[peekIdx].start;
-            if (sincePeek > 0.3) {
-              danger += dt * (0.95 + (ctxObj.speed - 1) * 0.32);
+            if (sincePeek > 0.65) {
+              danger += dt * (0.58 + (ctxObj.speed - 1) * 0.24);
               if (danger >= 1) {
                 danger = 1;
                 ctxObj.finish(false);
@@ -227,7 +228,7 @@
             }
           }
         } else {
-          danger = Math.max(0, danger - dt * 0.65);
+          danger = Math.max(0, danger - dt * 0.9);
         }
       },
 
@@ -2523,7 +2524,7 @@
 
         // Spawn remaining monsters over wave
         spawnTimer += dt;
-        const spawnInterval = Math.max(0.28, 0.56 / Math.pow(speed, 0.6));
+        const spawnInterval = Math.max(0.45, 0.76 / Math.pow(speed, 0.45));
         if (spawnedCount < totalToSpawn && spawnTimer >= spawnInterval) {
           spawnTimer = 0;
           spawnMonster(ctxObj);
@@ -2587,8 +2588,8 @@
               return;
             }
           } else {
-            m.x += (dx / d) * m.spd * dt;
-            m.y += (dy / d) * m.spd * dt;
+            m.x += (dx / d) * m.spd * 0.78 * dt;
+            m.y += (dy / d) * m.spd * 0.78 * dt;
           }
         }
 

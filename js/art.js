@@ -264,6 +264,101 @@
   }
 
   /**
+   * Intro Command + Control Hint Card (shown during intro BEFORE the timer starts!)
+   * Gives the player calm clarity on what to do before the burning fuse begins.
+   */
+  function drawIntroHintBanner(ctx, w, h, title, controlHint, introAge, introDur) {
+    if (!title) return;
+    // Let the first 0.55s of the silent story gag breathe unobstructed, then pop in cleanly!
+    const revealStart = Math.min(0.55, introDur * 0.25);
+    if (introAge < revealStart) return;
+
+    const age = introAge - revealStart;
+    const popT = clamp(age / 0.22, 0, 1);
+    const scale = lerp(0.55, 1, 1 - Math.pow(1 - popT, 3));
+
+    ctx.save();
+    ctx.translate(w / 2, 102);
+    ctx.scale(scale, scale);
+
+    // Command yellow pill
+    const maxTextW = w - 88;
+    let fontSize = 28;
+    ctx.font = `900 ${fontSize}px "Baloo 2", "Be Vietnam Pro", sans-serif`;
+    let tw = ctx.measureText(title).width;
+    if (tw > maxTextW) {
+      fontSize = Math.max(19, Math.floor(fontSize * (maxTextW / tw)));
+      ctx.font = `900 ${fontSize}px "Baloo 2", "Be Vietnam Pro", sans-serif`;
+      tw = ctx.measureText(title).width;
+    }
+    const bw = Math.min(w - 32, Math.max(150, tw + 44));
+    const bh = 46;
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+    roundRect(ctx, -bw / 2 + 2, -bh / 2 + 4, bw, bh, 16);
+    ctx.fill();
+
+    ctx.fillStyle = '#fde047';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 4;
+    roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = INK;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(title, 0, 2);
+
+    // Compact dark control-method pill directly underneath!
+    if (controlHint) {
+      ctx.font = '800 13.5px "Be Vietnam Pro", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      const hw = Math.min(w - 28, Math.max(170, ctx.measureText(controlHint).width + 30));
+      const hh = 32;
+      const hy = bh / 2 + 18;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, -hw / 2, hy - hh / 2, hw, hh, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(controlHint, 0, hy + 1, hw - 18);
+    }
+    ctx.restore();
+
+    // Calm "CHUẨN BỊ..." countdown bar at bottom (cyan/indigo, before red bomb fuse!)
+    const readyProg = clamp((introAge - revealStart) / Math.max(0.25, introDur - revealStart), 0, 1);
+    const barW = w - 64;
+    const barX = 32;
+    const barY = h - 30;
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, barX, barY, barW, 14, 999);
+    ctx.fill();
+    ctx.stroke();
+
+    const fw = Math.max(6, (barW - 4) * readyProg);
+    const g = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+    g.addColorStop(0, '#38bdf8');
+    g.addColorStop(1, '#a78bfa');
+    ctx.fillStyle = g;
+    roundRect(ctx, barX + 2, barY + 2, fw, 10, 999);
+    ctx.fill();
+
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = '800 11px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('CHUẨN BỊ...', w / 2, barY - 4);
+    ctx.restore();
+  }
+
+  /**
    * WarioWare punchy 1-2 WORD command blast (zero subtitle clutter!)
    */
   function drawCommandBanner(ctx, w, h, title, elapsed, opts = {}) {
@@ -693,6 +788,7 @@
     drawHoldRing,
     drawMeterPill,
     drawFeaturePill,
+    drawIntroHintBanner,
     drawCommandBanner,
     drawTimerBar,
     Particles,
